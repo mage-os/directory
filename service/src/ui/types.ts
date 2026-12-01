@@ -131,6 +131,14 @@ export interface MountOptions {
   distribution?: { name: string; version: string };
   /** Palette: follow the OS ('auto', default) or pin 'light' / 'dark'. */
   colorScheme?: ColorScheme;
-  /** Cards per page (default 24); pages load as the reader nears the end, with "Show more" as the fallback. */
+  /** Cards per page (default 24); autoLoad decides whether the next one arrives on scroll. */
   pageSize?: number;
+  /**
+   * Load the next page on its own as the reader nears the end of the list
+   * (default true), with "Show more" as the fallback. Turn it off when the
+   * host has content below the mount, such as a footer: the list then grows
+   * only when the reader presses "Show more", so everything after it stays
+   * in reach.
+   */
+  autoLoad?: boolean;
 }

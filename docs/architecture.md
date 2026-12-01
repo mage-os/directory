@@ -491,6 +491,8 @@ mountDirectory(el: HTMLElement, options: {
                                    // pin it for hosts whose chrome has one palette
   pageSize?: number;               // cards per page (default 24); the next page loads as the
                                    // reader nears the end, with "Show more" as the fallback
+  autoLoad?: boolean;              // default true; false loads the next page only on "Show
+                                   // more", for hosts with content (a footer) below the mount
 }): () => void;                    // returns unmount
 ```
 

@@ -927,6 +927,33 @@ describe('mountDirectory', () => {
     expect(el.querySelector('.mosd-btn-more')!.textContent).toBe('Show 1 more');
   });
 
+  it('leaves paging to "Show more" when autoLoad is off', async () => {
+    const observers: FakeIntersectionObserver[] = [];
+    vi.stubGlobal('IntersectionObserver', makeFakeObserver(observers));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(feed), { status: 200 })),
+    );
+    unmount = mountDirectory(el, {
+      feedUrl: '/feed.json',
+      shadow: false,
+      pageSize: 2,
+      autoLoad: false,
+    });
+    await flush();
+
+    // Nothing watches the end of the list, so scrolling can't add cards...
+    expect(el.querySelectorAll('.mosd-card')).toHaveLength(2);
+    expect(el.querySelector('.mosd-more-sentinel')).toBeNull();
+    expect(observers).toHaveLength(0);
+
+    // ...while the button still pages.
+    el.querySelector<HTMLButtonElement>('.mosd-btn-more')!.click();
+    await flush();
+    expect(el.querySelectorAll('.mosd-card')).toHaveLength(3);
+    expect(el.querySelector('.mosd-btn-more')).toBeNull();
+  });
+
   it('pins the palette only when asked', async () => {
     vi.stubGlobal(
       'fetch',
