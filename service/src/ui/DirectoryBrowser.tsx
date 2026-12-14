@@ -50,6 +50,8 @@ export interface DirectoryBrowserProps {
   colorScheme?: ColorScheme;
   /** Cards shown before "Show more". */
   pageSize?: number;
+  /** Load the next page as the reader nears the end (default true); when off, only "Show more" does. */
+  autoLoad?: boolean;
   /** Fired after every filter/sort change (not on mount) — the site mirrors it into the URL. */
   onFiltersChange?: (filters: DirectoryFilters) => void;
 }
@@ -270,6 +272,7 @@ const SearchIcon = () => (
 export function DirectoryBrowser(props: DirectoryBrowserProps) {
   const { feed, linkMode, baseUrl } = props;
   const pageSize = Math.max(1, props.pageSize ?? DEFAULT_PAGE_SIZE);
+  const autoLoad = props.autoLoad ?? true;
   const [query, setQuery] = useState(props.initialFilters?.query ?? '');
   const [category, setCategory] = useState(props.initialFilters?.category ?? '');
   const [quality] = useState<Set<string>>(new Set(props.initialFilters?.quality ?? []));
@@ -781,8 +784,10 @@ export function DirectoryBrowser(props: DirectoryBrowserProps) {
   // IntersectionObserver, and as the visible statement of how much is left.
   // The sentinel only exists while remaining > 0, so that gate is also what
   // re-arms the effect after each page and retires it once nothing remains.
+  // With autoLoad off there is neither sentinel nor observer: the button alone
+  // pages, so whatever the host renders below the list stays in reach.
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!autoLoad || typeof IntersectionObserver === 'undefined') return;
     const sentinel = sentinelRef.current;
     if (!sentinel || remaining <= 0) return;
     const observer = new IntersectionObserver(
@@ -795,7 +800,7 @@ export function DirectoryBrowser(props: DirectoryBrowserProps) {
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [remaining, pageSize]);
+  }, [remaining, pageSize, autoLoad]);
 
   const total = feed.packages.filter((p) => showHidden || !p.trust.hidden).length;
   const scheme = props.colorScheme ?? 'auto';
@@ -1041,7 +1046,9 @@ export function DirectoryBrowser(props: DirectoryBrowserProps) {
           )}
         </div>
       )}
-      {remaining > 0 && <div class="mosd-more-sentinel" ref={sentinelRef} aria-hidden="true" />}
+      {autoLoad && remaining > 0 && (
+        <div class="mosd-more-sentinel" ref={sentinelRef} aria-hidden="true" />
+      )}
       {remaining > 0 && (
         <div class="mosd-more">
           <button

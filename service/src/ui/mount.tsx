@@ -36,6 +36,9 @@
  *  - colorScheme pins the palette ('light' | 'dark') for hosts whose chrome
  *    has only one; the default 'auto' follows prefers-color-scheme.
  *  - pageSize caps the cards rendered before a "Show more" button (24).
+ *  - autoLoad (default true) loads the next page as the reader nears the end
+ *    of the list; false leaves paging to "Show more", for hosts with content
+ *    below the mount (a site footer) that would otherwise drift out of reach.
  */
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -66,6 +69,7 @@ interface RootProps {
       | 'distribution'
       | 'colorScheme'
       | 'pageSize'
+      | 'autoLoad'
     >;
   host: HTMLElement;
 }
@@ -140,6 +144,7 @@ function Root({ options, host }: RootProps) {
       distribution={options.distribution}
       colorScheme={options.colorScheme}
       pageSize={options.pageSize}
+      autoLoad={options.autoLoad}
       markSource={host}
       onSelect={(detail: SelectDetail) => {
         host.dispatchEvent(
@@ -168,6 +173,7 @@ export function mountDirectory(el: HTMLElement, options: MountOptions = {}): () 
     distribution: options.distribution,
     colorScheme: options.colorScheme,
     pageSize: options.pageSize,
+    autoLoad: options.autoLoad ?? true,
   } as const;
   const shadow = options.shadow ?? true;
 
