@@ -1,0 +1,8 @@
+{
+  "$schema": "../vendor.schema.json",
+  "vendor": "mconnect",
+  "vendorName": "M-Connect Media",
+  "url": "https://www.mconnectmedia.com/free-magento-2-extensions",
+  "partnerTier": null,
+  "packages": {}
+}
